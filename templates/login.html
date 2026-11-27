@@ -1,0 +1,78 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Sign In | TelePost</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+</head>
+<body>
+
+    <main class="register-container">
+        <div class="register-card">
+
+            <h1>Welcome Back</h1>
+
+            <p>
+                Sign in to your TelePost account
+                and manage your Telegram publishing.
+            </p>
+
+            {% if message %}
+                <p class="form-error">{{ message }}</p>
+            {% endif %}
+
+            <form method="POST">
+                {{ form.hidden_tag() }}
+
+                <div class="form-group">
+                    {{ form.email.label }}
+
+                    {{ form.email(
+                        class="form-control",
+                        placeholder="Enter your email address",
+                        autocomplete="email"
+                    ) }}
+
+                    {% for error in form.email.errors %}
+                        <small class="form-error">{{ error }}</small>
+                    {% endfor %}
+                </div>
+
+                <div class="form-group">
+                    {{ form.password.label }}
+
+                    {{ form.password(
+                        class="form-control",
+                        placeholder="Enter your password",
+                        autocomplete="current-password"
+                    ) }}
+
+                    {% for error in form.password.errors %}
+                        <small class="form-error">{{ error }}</small>
+                    {% endfor %}
+                </div>
+
+                {{ form.submit(class="register-button") }}
+            </form>
+
+            <p class="login-link">
+                Don't have an account?
+                <a href="{{ url_for('register') }}">Create an account</a>
+            </p>
+
+            <p class="login-link">
+                <a href="{{ url_for('home') }}">Return to homepage</a>
+            </p>
+
+        </div>
+    </main>
+
+</body>
+</html>

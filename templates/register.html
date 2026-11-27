@@ -1,0 +1,128 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Create Account | TelePost</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+</head>
+
+<body>
+
+    <main class="register-container">
+
+        <div class="register-card">
+
+            <h1>Create Your TelePost Account</h1>
+
+            <p>
+                Join TelePost and manage your Telegram publishing
+                more efficiently.
+            </p>
+
+
+            <!-- REGISTRATION FORM -->
+
+            <form method="POST">
+
+                {{ form.hidden_tag() }}
+
+                <div class="form-group">
+
+                    {{ form.email.label }}
+
+                    {{ form.email(
+                        class="form-control",
+                        placeholder="Enter your email address"
+                    ) }}
+
+                    {% for error in form.email.errors %}
+
+                        <small class="form-error">
+                            {{ error }}
+                        </small>
+
+                    {% endfor %}
+
+                </div>
+
+
+                <div class="form-group">
+
+                    {{ form.password.label }}
+
+                    {{ form.password(
+                        class="form-control",
+                        placeholder="Create a password"
+                    ) }}
+
+                    {% for error in form.password.errors %}
+
+                        <small class="form-error">
+                            {{ error }}
+                        </small>
+
+                    {% endfor %}
+
+                </div>
+
+
+                <div class="form-group">
+
+                    {{ form.confirm_password.label }}
+
+                    {{ form.confirm_password(
+                        class="form-control",
+                        placeholder="Confirm your password"
+                    ) }}
+
+                    {% for error in form.confirm_password.errors %}
+
+                        <small class="form-error">
+                            {{ error }}
+                        </small>
+
+                    {% endfor %}
+
+                </div>
+
+
+                {{ form.submit(class="register-button") }}
+
+            </form>
+
+
+            <!-- EXISTING CUSTOMER LOGIN -->
+
+            <p class="login-link">
+
+                Already have a TelePost account?
+
+                <a href="{{ url_for('login') }}">
+                    Sign in here
+                </a>
+
+            </p>
+
+
+            <p class="login-link">
+
+                <a href="{{ url_for('home') }}">
+                    Return to homepage
+                </a>
+
+            </p>
+
+        </div>
+
+    </main>
+
+</body>
+</html>

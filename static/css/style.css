@@ -1,0 +1,398 @@
+
+/* GENERAL SETTINGS */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #ffffff;
+    color: #172033;
+    line-height: 1.6;
+}
+
+/* NAVIGATION */
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 8%;
+    background: #ffffff;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    box-shadow: 0 2px 15px rgba(0, 0, 0, 0.05);
+}
+
+.logo {
+    font-size: 27px;
+    font-weight: bold;
+    color: #172033;
+    text-decoration: none;
+}
+
+.logo span {
+    color: #635bdb;
+}
+
+.nav-links {
+    display: flex;
+    gap: 30px;
+}
+
+.nav-links a {
+    text-decoration: none;
+    color: #475569;
+    font-size: 15px;
+    transition: 0.3s;
+}
+
+.nav-links a:hover {
+    color: #635bdb;
+}
+
+.nav-button {
+    background: #635bdb;
+    color: white;
+    padding: 11px 22px;
+    border-radius: 7px;
+    text-decoration: none;
+    transition: 0.3s;
+}
+
+.nav-button:hover,
+.primary-button:hover {
+    background: #4942b8;
+    transform: translateY(-2px);
+}
+
+/* HERO SECTION */
+.hero {
+    min-height: 570px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 90px 8%;
+    background: linear-gradient(135deg, #f5f4ff, #ffffff, #eeedff);
+}
+
+.hero-content {
+    max-width: 850px;
+}
+
+.hero-label,
+.section-label {
+    color: #635bdb;
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.hero h1 {
+    font-size: 55px;
+    line-height: 1.2;
+    margin: 22px 0;
+    color: #172033;
+}
+
+.hero h1 span {
+    color: #635bdb;
+    display: block;
+}
+
+.hero-content > p {
+    max-width: 650px;
+    margin: 0 auto 30px;
+    color: #64748b;
+    font-size: 17px;
+}
+
+.hero-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.primary-button,
+.secondary-button {
+    display: inline-block;
+    padding: 14px 25px;
+    border-radius: 7px;
+    text-decoration: none;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+.primary-button {
+    background: #635bdb;
+    color: white;
+}
+
+.secondary-button {
+    border: 1px solid #635bdb;
+    color: #635bdb;
+}
+
+.secondary-button:hover {
+    background: #635bdb;
+    color: white;
+}
+
+.hero-note {
+    margin-top: 35px;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.hero-note span {
+    color: #16a36a;
+    font-weight: bold;
+    margin-left: 12px;
+}
+
+/* GENERAL SECTION */
+.section {
+    padding: 90px 8%;
+}
+
+.section-heading {
+    text-align: center;
+    max-width: 650px;
+    margin: 0 auto 50px;
+}
+
+.section-heading h2 {
+    font-size: 35px;
+    margin: 15px 0;
+    color: #172033;
+}
+
+.section-heading p {
+    color: #64748b;
+}
+
+/* FEATURES */
+.features {
+    background: #ffffff;
+}
+
+.feature-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 25px;
+}
+
+.feature-card {
+    padding: 30px;
+    border: 1px solid #e8e7f5;
+    border-radius: 12px;
+    transition: 0.3s;
+    background: #ffffff;
+}
+
+.feature-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 12px 30px rgba(55, 48, 120, 0.09);
+}
+
+.feature-icon {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #eeedff;
+    color: #635bdb;
+    font-size: 25px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+
+.feature-card h3 {
+    margin-bottom: 12px;
+    font-size: 19px;
+}
+
+.feature-card p {
+    color: #64748b;
+    font-size: 14px;
+}
+
+/* HOW IT WORKS */
+.how-it-works {
+    background: #f8f8fc;
+}
+
+.steps-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 25px;
+}
+
+.step-card {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    border: 1px solid #ecebf5;
+}
+
+.step-number {
+    display: inline-block;
+    color: #635bdb;
+    font-size: 30px;
+    font-weight: bold;
+    margin-bottom: 15px;
+}
+
+.step-card h3 {
+    margin-bottom: 12px;
+}
+
+.step-card p {
+    color: #64748b;
+    font-size: 14px;
+}
+
+/* ACCESS SECTION */
+.access-section {
+    padding: 85px 8%;
+    text-align: center;
+    background: #211e48;
+    color: white;
+}
+
+.access-content {
+    max-width: 650px;
+    margin: auto;
+}
+
+.access-section h2 {
+    font-size: 36px;
+    margin: 15px 0;
+}
+
+.access-section p {
+    color: #d0cee8;
+    margin-bottom: 28px;
+}
+
+.access-section .section-label {
+    color: #b7b1ff;
+}
+
+/* FOOTER */
+.footer {
+    padding: 35px 8%;
+    text-align: center;
+    background: #15152c;
+    color: #cbd5e1;
+}
+
+.footer .logo {
+    color: white;
+}
+
+.footer p {
+    margin-top: 10px;
+    font-size: 14px;
+}
+
+.copyright {
+    color: #94a3b8;
+    font-size: 12px !important;
+}
+
+/* MOBILE RESPONSIVENESS */
+@media (max-width: 768px) {
+
+    .navbar {
+        padding: 15px 5%;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .logo {
+        font-size: 23px;
+    }
+
+    .nav-links {
+        order: 3;
+        width: 100%;
+        justify-content: center;
+        gap: 18px;
+    }
+
+    .nav-links a {
+        font-size: 13px;
+    }
+
+    .nav-button {
+        padding: 9px 14px;
+        font-size: 13px;
+    }
+
+    .hero {
+        min-height: auto;
+        padding: 85px 6%;
+    }
+
+    .hero h1 {
+        font-size: 38px;
+    }
+
+    .hero-content > p {
+        font-size: 15px;
+    }
+
+    .hero-note {
+        line-height: 2.2;
+    }
+
+    .section {
+        padding: 65px 6%;
+    }
+
+    .section-heading h2 {
+        font-size: 28px;
+    }
+
+    .feature-grid,
+    .steps-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .access-section h2 {
+        font-size: 29px;
+    }
+}
+
+@media (max-width: 380px) {
+
+    .nav-links {
+        gap: 12px;
+    }
+
+    .nav-links a {
+        font-size: 12px;
+    }
+
+    .hero h1 {
+        font-size: 32px;
+    }
+
+    .hero-buttons {
+        flex-direction: column;
+    }
+
+    .hero-buttons a {
+        width: 100%;
+    }
+}

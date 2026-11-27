@@ -1,0 +1,522 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Telegram Accounts | TelePost</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+    <style>
+        .telegram-page {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .telegram-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .telegram-header h1 {
+            color: #6c3ce9;
+        }
+
+        .telegram-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 22px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.07);
+        }
+
+        .telegram-card h2 {
+            margin-top: 0;
+        }
+
+        .telegram-input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            margin: 10px 0 18px;
+            box-sizing: border-box;
+        }
+
+        .telegram-button {
+            display: inline-block;
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 7px;
+            background: #6c3ce9;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .telegram-button:hover {
+            background: #5428c7;
+        }
+
+        .telegram-remove {
+            background: #dc3545;
+        }
+
+        .telegram-disconnect {
+            background: #6c757d;
+        }
+
+        .telegram-message {
+            padding: 14px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .telegram-message.success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .telegram-message.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .telegram-message.warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .account-item {
+            border: 1px solid #e5e0f0;
+            border-radius: 9px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+
+        .account-item h3 {
+            margin-top: 0;
+        }
+
+        .account-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .account-actions form {
+            flex: 1;
+            min-width: 140px;
+        }
+
+        .account-status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            background: #d4edda;
+            color: #155724;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .telegram-note {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .empty-message {
+            text-align: center;
+            color: #777;
+            padding: 20px;
+        }
+
+        .dashboard-link {
+            display: block;
+            text-align: center;
+            margin-top: 25px;
+            color: #6c3ce9;
+        }
+
+        @media (max-width: 600px) {
+            .telegram-page {
+                padding: 12px;
+                margin: 20px auto;
+            }
+
+            .telegram-card {
+                padding: 18px;
+            }
+
+            .account-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="telegram-page">
+
+        <header class="telegram-header">
+
+            <h1>Manage Your Telegram Accounts</h1>
+
+            <p>
+                Connect and manage your authorised Telegram accounts
+                from TelePost.
+            </p>
+
+        </header>
+
+
+        <!-- FLASH MESSAGES -->
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+
+            {% for category, message in messages %}
+
+                <div class="telegram-message {{ category }}">
+                    {{ message }}
+                </div>
+
+            {% endfor %}
+
+        {% endwith %}
+
+
+        <!-- ACCOUNT SUMMARY -->
+
+        <section class="telegram-card">
+
+            <h2>Connected Accounts</h2>
+
+            <p>
+                Accounts connected:
+                <strong>{{ account_count }} / {{ maximum_accounts }}</strong>
+            </p>
+
+            <p class="telegram-note">
+                Each customer can connect a maximum of three
+                Telegram accounts. Disconnected accounts still
+                occupy a slot until removed.
+            </p>
+
+        </section>
+
+
+        <!-- EXISTING CONNECTED ACCOUNTS -->
+
+        <section class="telegram-card">
+
+            <h2>Your Telegram Accounts</h2>
+
+            {% if accounts %}
+
+                {% for account in accounts %}
+
+                    <div class="account-item">
+
+                        <h3>{{ account.account_name }}</h3>
+
+                        <p>
+                            Telegram ID:
+                            {{ account.telegram_user_id }}
+                        </p>
+
+                        <span class="account-status">
+                            {{ account.status|capitalize }}
+                        </span>
+
+                        <p class="telegram-note">
+                            Connected:
+                            {{ account.created_at }}
+                        </p>
+
+
+                        <div class="account-actions">
+
+                            {% if account.status == "active" %}
+
+                                <form
+                                    method="POST"
+                                    action="{{ url_for('telegram.disconnect', account_id=account.id) }}"
+                                    onsubmit="return confirm('Disconnect this Telegram account from TelePost?');"
+                                >
+
+                                    <input
+                                        type="hidden"
+                                        name="csrf_token"
+                                        value="{{ csrf_token() }}"
+                                    >
+
+                                    <button
+                                        type="submit"
+                                        class="telegram-button telegram-disconnect"
+                                    >
+                                        Disconnect
+                                    </button>
+
+                                </form>
+
+                            {% endif %}
+
+
+                            <form
+                                method="POST"
+                                action="{{ url_for('telegram.remove', account_id=account.id) }}"
+                                onsubmit="return confirm('Remove this account and its locally stored TelePost session?');"
+                            >
+
+                                <input
+                                    type="hidden"
+                                    name="csrf_token"
+                                    value="{{ csrf_token() }}"
+                                >
+
+                                <button
+                                    type="submit"
+                                    class="telegram-button telegram-remove"
+                                >
+                                    Remove Account
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <div class="empty-message">
+
+                    <h3>No Telegram accounts connected yet</h3>
+
+                    <p>
+                        Connect your first authorised Telegram account
+                        to begin.
+                    </p>
+
+                </div>
+
+            {% endif %}
+
+        </section>
+
+
+        <!-- LOGIN CODE VERIFICATION -->
+
+        {% if challenge_status == "awaiting_code" %}
+
+            <section class="telegram-card">
+
+                <h2>Verify Your Telegram Login Code</h2>
+
+                <p>
+                    Enter the verification code sent or delivered
+                    through Telegram's specified login method.
+                </p>
+
+                <form
+                    method="POST"
+                    action="{{ url_for('telegram.verify_code') }}"
+                >
+
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="{{ csrf_token() }}"
+                    >
+
+                    <label for="verification_code">
+                        Telegram Verification Code
+                    </label>
+
+                    <input
+                        type="text"
+                        class="telegram-input"
+                        id="verification_code"
+                        name="verification_code"
+                        maxlength="10"
+                        autocomplete="one-time-code"
+                        required
+                    >
+
+                    <p class="telegram-note">
+                        Failed attempts:
+                        {{ challenge_attempts }} of 5.
+                        Your login request expires after ten minutes.
+                    </p>
+
+                    <button
+                        type="submit"
+                        class="telegram-button"
+                    >
+                        Verify Telegram Code
+                    </button>
+
+                </form>
+
+            </section>
+
+
+        {% elif challenge_status == "awaiting_password" %}
+
+            <section class="telegram-card">
+
+                <h2>Telegram Two-Step Verification</h2>
+
+                <p>
+                    Your Telegram account has two-step verification
+                    enabled. Enter its password to finish connecting.
+                </p>
+
+                <form
+                    method="POST"
+                    action="{{ url_for('telegram.verify_password') }}"
+                >
+
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="{{ csrf_token() }}"
+                    >
+
+                    <label for="telegram_password">
+                        Telegram Two-Step Verification Password
+                    </label>
+
+                    <input
+                        type="password"
+                        class="telegram-input"
+                        id="telegram_password"
+                        name="telegram_password"
+                        autocomplete="current-password"
+                        required
+                    >
+
+                    <p class="telegram-note">
+                        Failed attempts:
+                        {{ challenge_attempts }} of 5.
+                    </p>
+
+                    <button
+                        type="submit"
+                        class="telegram-button"
+                    >
+                        Complete Telegram Connection
+                    </button>
+
+                </form>
+
+            </section>
+
+
+        {% elif account_count < maximum_accounts %}
+
+            <!-- CONNECT NEW TELEGRAM ACCOUNT -->
+
+            <section class="telegram-card">
+
+                <h2>Connect a Telegram Account</h2>
+
+                <p>
+                    Enter your Telegram phone number in international
+                    format, including the country code.
+                </p>
+
+                <form
+                    method="POST"
+                    action="{{ url_for('telegram.connect') }}"
+                >
+
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="{{ csrf_token() }}"
+                    >
+
+                    <label for="phone">
+                        Telegram Phone Number
+                    </label>
+
+                    <input
+                        type="tel"
+                        class="telegram-input"
+                        id="phone"
+                        name="phone"
+                        placeholder="+2348012345678"
+                        pattern="^\+[1-9][0-9]{7,14}$"
+                        maxlength="16"
+                        required
+                    >
+
+                    <p class="telegram-note">
+                        Only connect Telegram accounts that you own
+                        or are authorised to manage.
+                    </p>
+
+                    <button
+                        type="submit"
+                        class="telegram-button"
+                    >
+                        Request Telegram Login Code
+                    </button>
+
+                </form>
+
+            </section>
+
+        {% else %}
+
+            <section class="telegram-card">
+
+                <h2>Account Limit Reached</h2>
+
+                <p>
+                    You have already connected the maximum of three
+                    Telegram accounts.
+                </p>
+
+                <p class="telegram-note">
+                    Remove an existing account before connecting
+                    another one.
+                </p>
+
+            </section>
+
+        {% endif %}
+
+
+        <p class="telegram-note">
+            Never share Telegram verification codes or passwords
+            with anyone. Removing an account from TelePost removes
+            its locally stored session, but does not necessarily
+            revoke other Telegram sessions. Review active sessions
+            in Telegram's own security settings when needed.
+        </p>
+
+
+        <a
+            href="{{ url_for('dashboard') }}"
+            class="dashboard-link"
+        >
+            Return to TelePost Dashboard
+        </a>
+
+    </main>
+
+</body>
+</html>

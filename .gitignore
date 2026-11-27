@@ -1,0 +1,40 @@
+# Private environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Python virtual environment
+.venv/
+venv/
+env/
+
+# Python cache files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Local databases and backups
+database/*.db
+database/*.sqlite
+database/*.sqlite3
+*.db-journal
+
+# Telegram session files
+*.session
+*.session-journal
+
+# Logs
+*.log
+
+# Testing and temporary files
+.pytest_cache/
+.coverage
+htmlcov/
+tmp/
+temp/
+
+# Editor and operating system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

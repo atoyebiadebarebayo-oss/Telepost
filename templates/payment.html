@@ -1,0 +1,440 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>
+        {% if is_renewal %}
+            Renew TelePost Subscription
+        {% else %}
+            TelePost Subscription Payment
+        {% endif %}
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+    <style>
+        .payment-page {
+            max-width: 850px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .payment-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .payment-header h1 {
+            color: #6c3ce9;
+            margin-bottom: 10px;
+        }
+
+        .payment-card {
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+            margin-bottom: 22px;
+            box-shadow: 0 3px 15px rgba(0, 0, 0, 0.07);
+        }
+
+        .plan-option {
+            display: block;
+            border: 2px solid #e5e0f0;
+            border-radius: 10px;
+            padding: 18px;
+            margin: 15px 0;
+            cursor: pointer;
+        }
+
+        .plan-option:has(input:checked) {
+            border-color: #6c3ce9;
+            background: #f7f4ff;
+        }
+
+        .plan-option input {
+            margin-right: 10px;
+        }
+
+        .plan-option h3 {
+            display: inline;
+            color: #333;
+        }
+
+        .plan-price {
+            color: #6c3ce9;
+            font-size: 25px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .bank-details {
+            background: #f7f5fc;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+
+        .bank-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 12px 0;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .bank-row:last-child {
+            border-bottom: none;
+        }
+
+        .bank-row strong {
+            text-align: right;
+        }
+
+        .payment-input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            margin-top: 8px;
+            box-sizing: border-box;
+        }
+
+        .payment-submit {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            background: #6c3ce9;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        .payment-submit:hover {
+            background: #5428c7;
+        }
+
+        .payment-message {
+            padding: 13px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .payment-message.success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .payment-message.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .payment-message.warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .payment-note {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .payment-status {
+            background: #fff3cd;
+            color: #856404;
+            padding: 20px;
+            border-radius: 10px;
+            line-height: 1.7;
+        }
+
+        .payment-status h2 {
+            margin-top: 0;
+        }
+
+        .logout-link {
+            display: block;
+            text-align: center;
+            margin-top: 25px;
+            color: #6c3ce9;
+        }
+
+        @media (max-width: 600px) {
+            .payment-page {
+                padding: 12px;
+                margin: 20px auto;
+            }
+
+            .payment-card {
+                padding: 18px;
+            }
+
+            .bank-row {
+                flex-direction: column;
+                gap: 5px;
+            }
+
+            .bank-row strong {
+                text-align: left;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="payment-page">
+
+        <!-- PAGE HEADER -->
+
+        <header class="payment-header">
+
+            {% if is_renewal %}
+
+                <h1>Renew Your TelePost Subscription</h1>
+
+                <p>
+                    Welcome back, {{ customer.email }}.
+                    Choose a plan to renew your subscription.
+                </p>
+
+            {% else %}
+
+                <h1>Complete Your TelePost Subscription</h1>
+
+                <p>
+                    Welcome, {{ customer.email }}.
+                    Choose your subscription plan and complete your bank transfer.
+                </p>
+
+            {% endif %}
+
+        </header>
+
+
+        <!-- FLASH MESSAGES -->
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+
+            {% for category, message in messages %}
+
+                <div class="payment-message {{ category }}">
+                    {{ message }}
+                </div>
+
+            {% endfor %}
+
+        {% endwith %}
+
+
+        {% if payment_locked %}
+
+            <!-- EXISTING PAYMENT STATUS -->
+
+            <section class="payment-card">
+
+                <div class="payment-status">
+
+                    {% if outstanding_payment.status == "pending" %}
+
+                        <h2>Payment Awaiting Verification</h2>
+
+                        <p>
+                            Your payment details have already been submitted.
+                            Our administrator must verify your bank transfer
+                            before your subscription can be activated or renewed.
+                        </p>
+
+                    {% else %}
+
+                        <h2>Payment Verified — Approval Pending</h2>
+
+                        <p>
+                            Your payment has been verified successfully.
+                            Your subscription is waiting for administrator
+                            approval.
+                        </p>
+
+                    {% endif %}
+
+                    <p>
+                        Please do not submit another payment reference
+                        while this payment is being processed.
+                    </p>
+
+                </div>
+
+            </section>
+
+        {% else %}
+
+            <!-- PAYMENT FORM -->
+
+            <section class="payment-card">
+
+                <h2>Choose Your Subscription</h2>
+
+                <form
+                    method="POST"
+                    action="{{ payment_action }}"
+                >
+
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="{{ csrf_token() }}"
+                    >
+
+
+                    <!-- MONTHLY PLAN -->
+
+                    <label class="plan-option">
+
+                        <input
+                            type="radio"
+                            name="plan"
+                            value="monthly"
+                            required
+                        >
+
+                        <h3>Monthly Plan</h3>
+
+                        <div class="plan-price">₦10,000</div>
+
+                        <p>30 days of TelePost access.</p>
+
+                    </label>
+
+
+                    <!-- THREE-MONTH PLAN -->
+
+                    <label class="plan-option">
+
+                        <input
+                            type="radio"
+                            name="plan"
+                            value="three_months"
+                        >
+
+                        <h3>Three-Month Plan</h3>
+
+                        <div class="plan-price">₦27,000</div>
+
+                        <p>90 days of TelePost access. Save ₦3,000.</p>
+
+                    </label>
+
+
+                    <!-- BANK DETAILS -->
+
+                    <h2>Bank Transfer Details</h2>
+
+                    <p>
+                        Transfer the exact amount for your selected plan.
+                    </p>
+
+                    <div class="bank-details">
+
+                        <div class="bank-row">
+                            <span>Bank Name</span>
+                            <strong>{{ bank.bank_name }}</strong>
+                        </div>
+
+                        <div class="bank-row">
+                            <span>Account Name</span>
+                            <strong>{{ bank.account_name }}</strong>
+                        </div>
+
+                        <div class="bank-row">
+                            <span>Account Number</span>
+                            <strong>{{ bank.account_number }}</strong>
+                        </div>
+
+                    </div>
+
+
+                    <!-- PAYMENT REFERENCE -->
+
+                    <h2>Submit Your Payment Reference</h2>
+
+                    <p class="payment-note">
+                        After making your bank transfer, enter the
+                        transaction reference supplied by your bank.
+                        Your payment will be checked manually.
+                    </p>
+
+                    <label for="payment_reference">
+                        Bank Transaction Reference
+                    </label>
+
+                    <input
+                        class="payment-input"
+                        type="text"
+                        id="payment_reference"
+                        name="payment_reference"
+                        maxlength="100"
+                        placeholder="Enter your transaction reference"
+                        required
+                    >
+
+
+                    <!-- SUBMIT BUTTON -->
+
+                    <button
+                        class="payment-submit"
+                        type="submit"
+                    >
+
+                        {% if is_renewal %}
+
+                            Submit Renewal Payment Details
+
+                        {% else %}
+
+                            Submit Payment Details
+
+                        {% endif %}
+
+                    </button>
+
+                </form>
+
+            </section>
+
+        {% endif %}
+
+
+        <!-- PAYMENT NOTICE -->
+
+        <p class="payment-note" style="text-align:center;">
+
+            Submitting payment details does not automatically activate
+            or renew your subscription.
+
+            TelePost will process your subscription after payment
+            verification and administrator approval.
+
+        </p>
+
+
+        {% if is_renewal %}
+
+            <a href="{{ url_for('logout') }}" class="logout-link">
+                Log Out
+            </a>
+
+        {% endif %}
+
+    </main>
+
+</body>
+</html>

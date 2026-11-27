@@ -1,0 +1,151 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="TelePost helps individuals and businesses organize and schedule their Telegram content.">
+    <title>TelePost | Smart Telegram Scheduling</title>
+    <link rel="stylesheet" href="../static/css/style.css">
+</head>
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <a href="#" class="logo">Tele<span>Post</span></a>
+
+        <div class="nav-links">
+            <a href="#home">Home</a>
+            <a href="#features">Features</a>
+            <a href="#how-it-works">How It Works</a>
+        </div>
+
+        <a href="{{ url_for('register') }}" class="nav-button">Get Started</a>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="hero" id="home">
+        <div class="hero-content">
+            <span class="hero-label">SMART TELEGRAM MANAGEMENT</span>
+
+            <h1>
+                Your Telegram Content.
+                <span>Scheduled Your Way.</span>
+            </h1>
+
+            <p>
+                Save time and manage your Telegram publishing
+                with a smarter scheduling platform.
+                Prepare your content and organize when it gets published.
+            </p>
+
+            <div class="hero-buttons">
+               <a href="{{ url_for('register') }}" class="primary-button">Get                                                                                                                                                                                                                                                                                                                                                                                                        Started</a>
+                <a href="#features" class="secondary-button">Explore Features</a>
+            </div>
+
+            <div class="hero-note">
+                <span>✓</span> Simple scheduling
+                <span>✓</span> Multiple accounts
+                <span>✓</span> Better content management
+            </div>
+        </div>
+    </header>
+
+    <!-- Features Section -->
+    <section class="features section" id="features">
+        <div class="section-heading">
+            <span class="section-label">WHAT WE OFFER</span>
+            <h2>Everything You Need to Manage Your Content</h2>
+            <p>Organize your Telegram publishing from one convenient platform.</p>
+        </div>
+
+        <div class="feature-grid">
+
+            <div class="feature-card">
+                <div class="feature-icon">◷</div>
+                <h3>Flexible Scheduling</h3>
+                <p>Choose when your content should be published, from specific times to recurring schedules.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">◎</div>
+                <h3>Multiple Accounts</h3>
+                <p>Manage up to three authorized Telegram accounts under one customer account.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">✎</div>
+                <h3>Content Management</h3>
+                <p>Prepare and organize your messages before their scheduled publishing time.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">▣</div>
+                <h3>Group Management</h3>
+                <p>Organize the Telegram groups where you have permission to publish.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">◉</div>
+                <h3>Independent Scheduling</h3>
+                <p>Give each connected Telegram account its own content and publishing timetable.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">↗</div>
+                <h3>Time Management</h3>
+                <p>Spend less time publishing manually and more time growing your business.</p>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="how-it-works section" id="how-it-works">
+        <div class="section-heading">
+            <span class="section-label">GETTING STARTED</span>
+            <h2>How TelePost Works</h2>
+            <p>Three simple steps to organize your Telegram publishing.</p>
+        </div>
+
+        <div class="steps-grid">
+            <div class="step-card">
+                <span class="step-number">01</span>
+                <h3>Get Your Account</h3>
+                <p>Make your payment and receive approved access to TelePost.</p>
+            </div>
+
+            <div class="step-card">
+                <span class="step-number">02</span>
+                <h3>Prepare Your Content</h3>
+                <p>Connect your authorized Telegram account and prepare your messages.</p>
+            </div>
+
+            <div class="step-card">
+                <span class="step-number">03</span>
+                <h3>Schedule Your Posts</h3>
+                <p>Choose your preferred publishing times and manage your schedules.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Access Section -->
+    <section class="access-section" id="access">
+        <div class="access-content">
+            <span class="section-label">READY TO GET STARTED?</span>
+            <h2>Take Control of Your Telegram Publishing.</h2>
+            <p>Get in touch with our team to request your TelePost account.</p>
+          <a href="{{ url_for('register') }}" class="primary-button">Request Access</a>
+</div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <a href="#home" class="logo">Tele<span>Post</span></a>
+        <p>Smarter scheduling. Better content management.</p>
+        <p class="copyright">&copy; 2026 TelePost. All rights reserved.</p>
+    </footer>
+
+</body>
+</html>

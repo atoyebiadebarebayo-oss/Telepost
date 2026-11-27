@@ -1,0 +1,601 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>TelePost Admin Dashboard</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+    <style>
+        .admin-page {
+            max-width: 1250px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        .admin-header h1 {
+            margin-bottom: 8px;
+        }
+
+        .admin-header p {
+            color: #666;
+        }
+
+        .admin-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .admin-stat {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px rgba(0, 0, 0, 0.07);
+        }
+
+        .admin-stat h3 {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .admin-stat p {
+            font-size: 28px;
+            font-weight: bold;
+            color: #6c3ce9;
+            margin: 0;
+        }
+
+        .admin-table-container {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            overflow-x: auto;
+            box-shadow: 0 3px 15px rgba(0, 0, 0, 0.07);
+        }
+
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1050px;
+        }
+
+        .admin-table th,
+        .admin-table td {
+            padding: 15px;
+            text-align: left;
+            vertical-align: top;
+            border-bottom: 1px solid #eee;
+        }
+
+        .admin-table th {
+            background: #f7f5fc;
+            color: #333;
+        }
+
+        .status-label {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-active {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-suspended {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-verified {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-rejected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .admin-action-button {
+            display: block;
+            width: 100%;
+            border: none;
+            padding: 10px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            margin: 6px 0;
+        }
+
+        .verify-button {
+            background: #6c3ce9;
+            color: white;
+        }
+
+        .reject-button {
+            background: #dc3545;
+            color: white;
+        }
+
+        .approve-button {
+            background: #198754;
+            color: white;
+        }
+
+        .admin-action-button:hover {
+            opacity: 0.88;
+        }
+
+        .logout-button {
+            background: #eee;
+            color: #333;
+            padding: 10px 16px;
+            border-radius: 6px;
+            text-decoration: none;
+        }
+
+        .admin-message {
+            padding: 14px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .admin-message.success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .admin-message.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .admin-message.warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 30px;
+            color: #777;
+        }
+
+        .payment-details {
+            line-height: 1.8;
+            overflow-wrap: anywhere;
+        }
+
+        .payment-details strong {
+            color: #333;
+        }
+
+        .expiry-text {
+            font-size: 13px;
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .action-note {
+            color: #777;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 600px) {
+            .admin-page {
+                padding: 12px;
+                margin: 20px auto;
+            }
+
+            .admin-table-container {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="admin-page">
+
+        <!-- HEADER -->
+
+        <header class="admin-header">
+
+            <div>
+                <h1>TelePost Admin</h1>
+
+                <p>
+                    Manage customers, payments, subscriptions and renewals.
+                </p>
+            </div>
+
+            <a
+                href="{{ url_for('logout') }}"
+                class="logout-button"
+            >
+                Log Out
+            </a>
+
+        </header>
+
+
+        <!-- FLASH MESSAGES -->
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+
+            {% for category, message in messages %}
+
+                <div class="admin-message {{ category }}">
+                    {{ message }}
+                </div>
+
+            {% endfor %}
+
+        {% endwith %}
+
+
+        <!-- DASHBOARD STATISTICS -->
+
+        <section class="admin-stats">
+
+            <div class="admin-stat">
+                <h3>Total Customers</h3>
+                <p>{{ total_customers }}</p>
+            </div>
+
+            <div class="admin-stat">
+                <h3>Pending Approval</h3>
+                <p>{{ pending_customers }}</p>
+            </div>
+
+            <div class="admin-stat">
+                <h3>Active Customers</h3>
+                <p>{{ active_customers }}</p>
+            </div>
+
+            <div class="admin-stat">
+                <h3>Pending Payments</h3>
+                <p>{{ pending_payments }}</p>
+            </div>
+
+            <div class="admin-stat">
+                <h3>Verified Payments Awaiting Approval</h3>
+                <p>{{ verified_unapplied_payments }}</p>
+            </div>
+
+        </section>
+
+
+        <!-- CUSTOMER MANAGEMENT -->
+
+        <section class="admin-table-container">
+
+            <h2>Customer Management</h2>
+
+            <p class="action-note">
+                Verify bank transfers only after confirming that the money
+                has actually arrived in your bank account. Apply a verified
+                payment only once.
+            </p>
+
+            {% if customers %}
+
+                <table class="admin-table">
+
+                    <thead>
+
+                        <tr>
+                            <th>Customer Email</th>
+                            <th>Email Verification</th>
+                            <th>Account Status</th>
+                            <th>Subscription Expiry</th>
+                            <th>Payment Details</th>
+                            <th>Payment Actions</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for customer in customers %}
+
+                            <tr>
+
+                                <!-- CUSTOMER EMAIL -->
+
+                                <td>
+                                    <strong>{{ customer.email }}</strong>
+                                </td>
+
+
+                                <!-- EMAIL VERIFICATION -->
+
+                                <td>
+
+                                    {% if customer.email_verified_at %}
+
+                                        <span class="status-label status-active">
+                                            Verified
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="status-label status-pending">
+                                            Not Verified
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+
+                                <!-- ACCOUNT STATUS -->
+
+                                <td>
+
+                                    <span class="status-label status-{{ customer.status }}">
+                                        {{ customer.status|capitalize }}
+                                    </span>
+
+                                </td>
+
+
+                                <!-- SUBSCRIPTION EXPIRY -->
+
+                                <td>
+
+                                    {% if customer.subscription_expires_at %}
+
+                                        <span class="expiry-text">
+                                            {{ customer.subscription_expires_at }}
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="action-note">
+                                            No subscription started
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+
+                                <!-- PAYMENT DETAILS -->
+
+                                <td>
+
+                                    {% if customer.outstanding_payment_id %}
+
+                                        <div class="payment-details">
+
+                                            <strong>
+                                                {{ customer.outstanding_payment_status|capitalize }}
+                                            </strong>
+
+                                            <br>
+
+                                            Plan:
+                                            {% if customer.outstanding_payment_plan == "monthly" %}
+                                                Monthly
+                                            {% elif customer.outstanding_payment_plan == "three_months" %}
+                                                Three Months
+                                            {% else %}
+                                                Unknown
+                                            {% endif %}
+
+                                            <br>
+
+                                            Duration:
+                                            {{ customer.outstanding_payment_duration }} days
+
+                                            <br>
+
+                                            Amount:
+                                            ₦{{ "{:,.2f}".format(customer.outstanding_payment_amount / 100) }}
+
+                                            <br>
+
+                                            Reference:
+                                            {{ customer.outstanding_payment_reference }}
+
+                                        </div>
+
+                                    {% else %}
+
+                                        <span class="action-note">
+                                            No outstanding payment
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+
+                                <!-- PAYMENT ACTIONS -->
+
+                                <td>
+
+                                    {% if customer.outstanding_payment_id %}
+
+
+                                        {% if customer.outstanding_payment_status == "pending" %}
+
+                                            {% if customer.email_verified_at %}
+
+                                                <!-- VERIFY PAYMENT -->
+
+                                                <form
+                                                    method="POST"
+                                                    action="{{ url_for('admin.verify_payment', payment_id=customer.outstanding_payment_id) }}"
+                                                >
+
+                                                    <input
+                                                        type="hidden"
+                                                        name="csrf_token"
+                                                        value="{{ csrf_token() }}"
+                                                    >
+
+                                                    <button
+                                                        type="submit"
+                                                        class="admin-action-button verify-button"
+                                                    >
+                                                        Verify Payment
+                                                    </button>
+
+                                                </form>
+
+
+                                                <!-- REJECT PAYMENT -->
+
+                                                <form
+                                                    method="POST"
+                                                    action="{{ url_for('admin.reject_payment', payment_id=customer.outstanding_payment_id) }}"
+                                                    onsubmit="return confirm('Are you sure you want to reject this payment?');"
+                                                >
+
+                                                    <input
+                                                        type="hidden"
+                                                        name="csrf_token"
+                                                        value="{{ csrf_token() }}"
+                                                    >
+
+                                                    <button
+                                                        type="submit"
+                                                        class="admin-action-button reject-button"
+                                                    >
+                                                        Reject Payment
+                                                    </button>
+
+                                                </form>
+
+                                            {% else %}
+
+                                                <span class="action-note">
+                                                    Customer must verify their email first.
+                                                </span>
+
+                                            {% endif %}
+
+
+                                        {% elif customer.outstanding_payment_status == "verified" %}
+
+                                            <!-- APPLY VERIFIED PAYMENT -->
+
+                                            <form
+                                                method="POST"
+                                                action="{{ url_for('admin.apply_verified_payment', payment_id=customer.outstanding_payment_id) }}"
+                                                onsubmit="return confirm('Have you independently confirmed this payment in your bank account? Apply this subscription now?');"
+                                            >
+
+                                                <input
+                                                    type="hidden"
+                                                    name="csrf_token"
+                                                    value="{{ csrf_token() }}"
+                                                >
+
+                                                <button
+                                                    type="submit"
+                                                    class="admin-action-button approve-button"
+                                                >
+                                                    {% if customer.status == "active" %}
+                                                        Approve Renewal
+                                                    {% else %}
+                                                        Approve Subscription
+                                                    {% endif %}
+                                                </button>
+
+                                            </form>
+
+                                        {% endif %}
+
+
+                                    {% else %}
+
+                                        {% if not customer.email_verified_at %}
+
+                                            <span class="action-note">
+                                                Email verification required.
+                                            </span>
+
+                                        {% elif customer.status == "pending" %}
+
+                                            <span class="action-note">
+                                                Awaiting payment submission.
+                                            </span>
+
+                                        {% elif customer.status == "active" %}
+
+                                            <span class="action-note">
+                                                No payment awaiting approval.
+                                            </span>
+
+                                        {% elif customer.status == "suspended" %}
+
+                                            <span class="status-label status-suspended">
+                                                Account Suspended
+                                            </span>
+
+                                        {% endif %}
+
+                                    {% endif %}
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            {% else %}
+
+                <div class="empty-message">
+
+                    <h3>No customers registered yet</h3>
+
+                    <p>
+                        New TelePost customer accounts will appear here.
+                    </p>
+
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    </main>
+
+</body>
+</html>
